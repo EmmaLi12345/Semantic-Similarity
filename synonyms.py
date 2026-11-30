@@ -26,6 +26,8 @@ def cosine_similarity(vec1, vec2):
             key1.append(key)
 
     for i in range(len(key1)): #adds to numerator if the key exists in both vec1 and vec2
+        in_vec1 = False
+        in_vec2 = False 
         if key1[i] in vec1: 
             in_vec1 = True 
         if key1[i] in vec2: 
@@ -49,7 +51,7 @@ def cosine_similarity(vec1, vec2):
     denominator = (denominator1 * denominator2)**0.5
 
     if denominator == 0: 
-        return "not possible - denominator is 0"
+        return float(-1)
     
     return numerator / denominator 
     
@@ -74,6 +76,8 @@ def build_semantic_descriptors(sentences): #search up how does this avoid O(n^2)
                         semantic[terms[j]][terms[k]] = 1 
                     else: 
                         semantic[terms[j]][terms[k]] += 1 
+
+    return semantic 
     
 
 def build_semantic_descriptors_from_files(filenames):
@@ -107,6 +111,9 @@ def build_semantic_descriptors_from_files(filenames):
 
 
 def most_similar_word(word, choices, semantic_descriptors, similarity_fn):
+    if len(choices) == 0: 
+        return None 
+    
     best_choice = choices[0] #assume first choice is best, score negative so other scores will be higher
     best_score = -2 #less than least possible (-1, least cosine similarity)
 
@@ -137,7 +144,7 @@ def run_similarity_test(filename, semantic_descriptors, similarity_fn):
     for i in range(len(lines)): 
         section = lines[i].split() 
 
-        if section <= 0: 
+        if len(section) <= 0: 
             pass 
         else: 
             question = section[0]
