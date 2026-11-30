@@ -77,10 +77,80 @@ def build_semantic_descriptors(sentences): #search up how does this avoid O(n^2)
     
 
 def build_semantic_descriptors_from_files(filenames):
-    pass
+    text = "" #to hold contents of file text
+    for filename in filenames:
+        f = open(filename, "r", encoding="latin1") #open file and encode so we can read it (latin)
+        text = text + f.read() + " "  #read file and add to text, "" means add space at ed
+        f.close() #stop reading file
+
+
+    text = text.lower() #make all lowercase
+
+
+    text = text.replace("!", ".")
+    text = text.replace("?", ".") #so all ends with ., so we can split later
+
+
+    text = text.replace(",", " ") #remove all other punctuation
+    text = text.replace("-", " ")
+    text = text.replace(":", " ")
+    text = text.replace(";", " ")
+
+
+    sentences = [] # list to put sentences in, each sentence is a list of words
+    for sentence in text.split("."): #cut one sentence into list of word, splits on periods
+        words = sentence.split() #skip empty sentences
+        if len(words) > 0:
+            sentences.append(words)
+
+    return build_semantic_descriptors(sentences) #return list using b)
+
 
 def most_similar_word(word, choices, semantic_descriptors, similarity_fn):
-    
+    best_choice = choices[0] #assume first choice is best, score negative so other scores will be higher
+    best_score = -2 #less than least possible (-1, least cosine similarity)
+
+
+    for choice in choices: #go through choices in order
+        if word not in semantic_descriptors or choice not in semantic_descriptors: #word missing -> cosine similarity is -1
+            score = -1
+        else:
+            score = similarity_fn(semantic_descriptors[word], semantic_descriptors[choice]) #compare descriptor dictionaries
+
+
+        if score > best_score: #replace if score is bigger than best, avoids tie (no =)
+            best_score = score
+            best_choice = choice
+
+
+    return best_choice #return the best choice
+ 
 
 def run_similarity_test(filename, semantic_descriptors, similarity_fn):
-    pass
+    correct = 0 
+    total = 0 
+
+    f = open(filename, "r", encoding="latin1")
+    lines = f.readlines()
+    f.close 
+
+    for i in range(len(lines)): 
+        section = lines[i].split() 
+
+        if section <= 0: 
+            pass 
+        else: 
+            question = section[0]
+            answer = section[1]
+            options = section[2:]
+
+            find = most_similar_word(question, options, semantic_descriptors, similarity_fn)
+
+            total += 1 
+            if find == answer: 
+                correct += 1 
+
+    if total != 0: 
+        return (correct / total) * 100
+
+    return float(0)
